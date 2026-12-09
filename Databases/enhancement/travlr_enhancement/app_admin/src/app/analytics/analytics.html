@@ -1,0 +1,89 @@
+<div class = "analytics-container">
+    <h1>Trip Analytics</h1>
+    <p class="description">
+        Overview
+    </p>
+
+    @if (loading) {
+        <p class="status-message">Loading analytics</p>
+    }
+
+    @if (errorMessage) {
+        <div class="error-message">
+            {{ errorMessage }}
+            <button (click)="loadAnalytics()">Try again</button>
+        </div>
+    }
+
+    @if (analytics; as data) {
+        <section class="summary-grid">
+            <div class="summary-card">
+                <h2>Total Trips</h2>
+                <p>{{ data.summary.totalTrips }} </p>
+            </div>
+
+            <div class="summary-card">
+                <h2>Average Price</h2>
+                <p>{{ data.summary.avgPrice | currency:'USD' }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h2>Lowest Price</h2>
+                <p>{{ data.summary.minPrice | currency:'USD' }}</p>
+            </div>
+
+            <div class="summary-card">
+                <h2>Highest Price</h2>
+                <p>{{ data.summary.maxPrice | currency:'USD' }}</p>
+            </div>
+        </section>
+
+        <section class="report-section">
+            <h2>Destination Distribution</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Destination</th>
+                        <th>Trip Count</th>
+                        <th>Average Price</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (destination of data.destinationDistribution; track destination.resort) {
+                        <tr>
+                            <td>{{ destination.resort }}</td>
+                            <td>{{ destination.tripCount }}</td>
+                            <td>{{ destination.avgPrice | currency:'USD' }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+
+        <section class ="report-section">
+            <h2>Monthly Departure Trends</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Month</th>
+                        <th>Departures</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (trend of data.departureTrends; track $index) {
+                        <tr>
+                            <td>{{ trend.year }}</td>
+                            <td>{{ getMonthName(trend.month) }}</td>
+                            <td>{{ trend.departureCount }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+</div>

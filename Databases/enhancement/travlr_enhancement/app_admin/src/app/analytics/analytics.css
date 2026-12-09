@@ -1,0 +1,91 @@
+.analytics-container {
+    padding: 24px;
+}
+
+.description {
+    color: #666;
+    margin-bottom: 24px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    padding: 20px;
+    background: #f5f7fa;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+.summary-card h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.summary-card p {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.report-section {
+    margin-top: 30px;
+}
+
+.report-section h2 {
+    margin-bottom: 14px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 24px;
+}
+
+th,
+td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+th {
+    background: #f0f2f5;
+}
+
+.status-message,
+.error-message {
+    padding: 16px;
+    margin: 20px 0;
+}
+
+.error-message {
+    color: #a00000;
+    background: #fff0f0;
+    border-radius: 6px;
+}
+
+.error-message button {
+    margin-left: 12px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .analytics-container {
+        padding: 12px;
+    }
+
+    table {
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        padding: 8px;
+    }
+}
