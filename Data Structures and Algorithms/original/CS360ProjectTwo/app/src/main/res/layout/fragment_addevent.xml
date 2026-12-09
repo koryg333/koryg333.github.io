@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Date label -->
+    <TextView
+        android:id="@+id/dateText"
+        android:layout_width="101dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="51dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/date"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/eventNameText" />
+
+    <!-- Time label -->
+    <TextView
+        android:id="@+id/timeText"
+        android:layout_width="101dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="51dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/time"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/dateText" />
+
+    <!-- Description label -->
+    <TextView
+        android:id="@+id/descriptionText"
+        android:layout_width="101dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="51dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/description"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/timeText"
+        tools:ignore="TextSizeCheck" />
+
+    <!-- Add Event title -->
+    <TextView
+        android:id="@+id/addEventTopText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="174dp"
+        android:layout_marginTop="40dp"
+        android:layout_marginEnd="174dp"
+        android:scaleX="2"
+        android:scaleY="2"
+        android:text="@string/add_event"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Add event button -->
+    <Button
+        android:id="@+id/addEventButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="149dp"
+        android:layout_marginEnd="149dp"
+        android:layout_marginBottom="2dp"
+        android:backgroundTint="#4CAF50"
+        android:text="@string/add_event_button"
+        android:textColor="#263238"
+        app:layout_constraintBottom_toTopOf="@+id/cancelButton"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:ignore="DuplicateSpeakableTextCheck" />
+
+    <!-- Cancel button -->
+    <Button
+        android:id="@+id/cancelButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="159dp"
+        android:layout_marginEnd="159dp"
+        android:layout_marginBottom="45dp"
+        android:backgroundTint="#626262"
+        android:textColor="#FFFFFF"
+        android:text="@string/cancel"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- Event name label -->
+    <TextView
+        android:id="@+id/eventNameText"
+        android:layout_width="101dp"
+        android:layout_height="42dp"
+        android:layout_marginStart="51dp"
+        android:layout_marginTop="231dp"
+        android:text="@string/event_name"
+        android:textStyle="bold"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:ignore="TextSizeCheck" />
+
+    <!-- Event name field -->
+    <EditText
+        android:id="@+id/eventNameField"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginTop="158dp"
+        android:layout_marginEnd="50dp"
+        android:ems="10"
+        android:hint="@string/add_event_name_here"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:textColorHint="#546E7A"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/addEventTopText" />
+
+    <!-- Date field -->
+    <EditText
+        android:id="@+id/dateField"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginEnd="50dp"
+        android:ems="10"
+        android:hint="@string/add_event_date_here"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:textColorHint="#546E7A"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/eventNameField"
+        tools:ignore="TextFields" />
+
+    <!-- Time field -->
+    <EditText
+        android:id="@+id/timeField"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginEnd="49dp"
+        android:ems="10"
+        android:hint="@string/format_hh_mm_am_pm"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:textColorHint="#546E7A"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/dateField" />
+
+    <!-- Description field -->
+    <EditText
+        android:id="@+id/descriptionField"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginEnd="49dp"
+        android:ems="10"
+        android:hint="@string/add_description"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:textColorHint="#546E7A"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/timeField" />
+</androidx.constraintlayout.widget.ConstraintLayout>

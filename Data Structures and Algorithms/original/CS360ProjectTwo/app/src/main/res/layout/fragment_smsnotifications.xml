@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- SMS title -->
+    <TextView
+        android:id="@+id/smsTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="149dp"
+        android:layout_marginTop="40dp"
+        android:layout_marginEnd="149dp"
+        android:scaleX="2"
+        android:scaleY="2"
+        android:text="@string/sms_notifications"
+        android:textStyle="bold"
+        android:visibility="visible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+    <!-- SMS description -->
+    <TextView
+        android:id="@+id/smsDescription"
+        android:layout_width="216dp"
+        android:layout_height="107dp"
+        android:layout_marginStart="96dp"
+        android:layout_marginTop="61dp"
+        android:layout_marginEnd="96dp"
+        android:text="@string/reminders_info"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/smsTitle"
+        tools:ignore="TextSizeCheck" />
+
+    <!-- SMS instruction -->
+    <TextView
+        android:id="@+id/smsInstruction"
+        android:layout_width="237dp"
+        android:layout_height="170dp"
+        android:layout_marginStart="97dp"
+        android:layout_marginTop="63dp"
+        android:layout_marginEnd="97dp"
+        android:text="@string/reminders_guide"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/smsDescription"
+        tools:ignore="TextSizeCheck" />
+
+    <!-- Enable SMS permissions button -->
+    <Button
+        android:id="@+id/enableSMSButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="107dp"
+        android:layout_marginTop="34dp"
+        android:layout_marginEnd="107dp"
+        android:backgroundTint="#8BC34A"
+        android:text="@string/enable_sms_permissions"
+        android:textColor="#37474F"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/smsInstruction" />
+
+    <!-- Cancel button -->
+    <Button
+        android:id="@+id/cancelSMSButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="159dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginEnd="160dp"
+        android:backgroundTint="#FF5722"
+        android:text="@string/cancel_sms"
+        android:textColor="#212121"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/enableSMSButton" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,62 @@
+[
+    {
+        "code": "GALR210214",
+        "name": "Gale Reef",
+        "length": "4 nights / 5 days",
+        "start": "2021-02-14T08:00:00Z",
+        "resort": "Emerald Bay, 3 stars",
+        "perPerson": "799.00",
+        "image": "reef1.jpg",
+        "description": "<p>Gale Reef Sed et augue lorem. In sit amet placerat arcu. Mauris volutpat ipsum ac justo mollis vel vestibulum orci gravida. Vestibulum sit amet porttitor odio. Nulla facilisi. Fusce at pretium felis. Sed consequat libero ut turpis venenatis ut aliquam risus semper. Etiam convallis mi vel risus pretium sodales. Etiam nunc lorem ullamcorper vitae laoreet. </p>"
+    },
+    {
+        "code": "DAWR210315",
+        "name": "Dawson's Reef",
+        "length": "4 nights / 5 days",
+        "start": "2021-03-15T08:00:00Z",
+        "resort": "Blue Lagoon, 4 stars",
+        "perPerson": "1199.00",
+        "image": "reef2.jpg",
+        "description": "<p>Dawson's Reef Integer magna leo, posuere et dignissim vitae, porttitor at odio. Pellentesque a metus nec magna placerat volutpat. Nunc nisi mi, elementum sit amet aliquet quis, tristique quis nisl. Curabitur odio lacus, blandit ut hendrerit. vulputate, vulputate at est. Morbi aliquet viverra metus eu consectetur. In lorem dui, elementum sit amet convallis ac, tincidunt vel sapien. </p>"
+    },
+    {
+        "code": "CLAR210621",
+        "name": "Claire's Reef",
+        "length": "4 nights / 5 days",
+        "start": "2021-06-21T08:00:00Z",
+        "resort": "Coral Sands, 5 stars",
+        "perPerson": "1999.00",
+        "image": "reef3.jpg",
+        "description": "<p>Claire's Reef Donec sed felis risus. Nulla facilisi. Donec a orci tellus, et auctor odio. Fusce ac orci nibh, quis semper arcu. Cras orci neque, euismod et accumsan ac, sagittis molestie lorem. Proin odio sapien, elementum at tempor non. Vulputate eget libero. In hac habitasse platea dictumst. Integer purus justo, egestas eu consectetur eu, cursus in tortor. Quisque nec nunc ac mi ultrices iaculis. </p>"
+    },
+    {
+        "code": "MEGR220119",
+        "name": "Uber Most Excellent Mega Reef",
+        "length": "6 nights / 7 days",
+        "start": "2022-01-19T08:00:00Z",
+        "resort": "Barrier Island Resort, 5 stars",
+        "perPerson": "3499.00",
+        "image": "reef3.jpg",
+        "description": "<p>The great barrier reef awaits!</p>"
+    },
+    {
+        "code": "BEAC593001",
+        "name": "Beach Experience",
+        "length": "4 nights / 5 days",
+        "start": "2026-10-18T00:00:00Z",
+        "resort": "Sunset Beach",
+        "perPerson": "499.99",
+        "image": "beach.jpg",
+        "description": "<p>Sunny beach with magical experiences awaiting you!</p>"
+    },
+    {
+        "code": "MAUI499432",
+        "name": "Maui Beach",
+        "length": "5 nights / 6 days",
+        "start": "2026-10-20T00:00:00Z",
+        "resort": "Maui Beach Resort",
+        "perPerson": "999.99",
+        "image": "maui.jpeg",
+        "description": "<p>Serene, beautiful beach resort within the heart of Maui.</p>"
+    }
+]

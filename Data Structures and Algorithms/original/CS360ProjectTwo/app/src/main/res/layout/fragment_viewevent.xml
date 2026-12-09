@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- Close button -->
+    <Button
+        android:id="@+id/closeButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="159dp"
+        android:layout_marginEnd="160dp"
+        android:layout_marginBottom="406dp"
+        android:backgroundTint="#FF5722"
+        android:text="@string/close"
+        android:textColor="#212121"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- View Event title -->
+    <TextView
+        android:id="@+id/editEventTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="174dp"
+        android:layout_marginTop="35dp"
+        android:layout_marginEnd="174dp"
+        android:scaleX="2"
+        android:scaleY="2"
+        android:text="@string/view_event_title"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Event date label -->
+    <TextView
+        android:id="@+id/eventDateLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="71dp"
+        android:layout_marginTop="8dp"
+        android:text="@string/edit_event_date"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/eventNameLabel" />
+
+    <!-- Event time label -->
+    <TextView
+        android:id="@+id/eventTimeLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="68dp"
+        android:layout_marginTop="9dp"
+        android:text="@string/edit_event_time"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/eventDateLabel" />
+
+    <!-- Event name label -->
+    <TextView
+        android:id="@+id/eventNameLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="62dp"
+        android:layout_marginTop="136dp"
+        android:text="@string/edit_event_name"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Event description label -->
+    <TextView
+        android:id="@+id/eventDescriptionLabel"
+        android:layout_width="79dp"
+        android:layout_height="39dp"
+        android:layout_marginStart="62dp"
+        android:layout_marginTop="7dp"
+        android:text="@string/edit_event_description"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/eventTimeLabel" />
+
+    <!-- Event name display -->
+    <TextView
+        android:id="@+id/eventNameDisplay"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="32dp"
+        android:textColor="@android:color/white"
+        app:layout_constraintStart_toEndOf="@id/eventNameLabel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/eventNameLabel"
+        app:layout_constraintBottom_toBottomOf="@id/eventNameLabel" />
+
+    <!-- Event date display -->
+    <TextView
+        android:id="@+id/eventDateDisplay"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="32dp"
+        android:textColor="@android:color/white"
+        app:layout_constraintStart_toEndOf="@id/eventDateLabel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/eventDateLabel"
+        app:layout_constraintBottom_toBottomOf="@id/eventDateLabel" />
+
+    <!-- Event time display -->
+    <TextView
+        android:id="@+id/eventTimeDisplay"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="32dp"
+        android:textColor="@android:color/white"
+        app:layout_constraintStart_toEndOf="@id/eventTimeLabel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/eventTimeLabel"
+        app:layout_constraintBottom_toBottomOf="@id/eventTimeLabel" />
+
+    <!-- Event description display -->
+    <TextView
+        android:id="@+id/eventDescriptionDisplay"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="32dp"
+        android:textColor="@android:color/white"
+        app:layout_constraintStart_toEndOf="@id/eventDescriptionLabel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/eventDescriptionLabel"
+        app:layout_constraintBottom_toBottomOf="@id/eventDescriptionLabel" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

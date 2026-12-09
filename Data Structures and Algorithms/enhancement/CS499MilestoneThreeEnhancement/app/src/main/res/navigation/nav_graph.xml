@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/loginFragment">
+
+    <!-- Navigate from login to dashboard -->
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.korycs360projecttwo.LoginFragment"
+        android:label="LoginFragment">
+        <action
+            android:id="@+id/action_loginFragment_to_dashboardFragment"
+            app:destination="@id/dashboardFragment" />
+    </fragment>
+
+    <!-- Navigation from dashboard to all associated fragments -->
+    <fragment
+        android:id="@+id/dashboardFragment"
+        android:name="com.example.korycs360projecttwo.DashboardFragment"
+        android:label="DashboardFragment">
+        <action
+            android:id="@+id/action_dashboardFragment_to_editEventFragment"
+            app:destination="@id/editEventFragment" />
+        <action
+            android:id="@+id/action_dashboardFragment_to_viewEventFragment"
+            app:destination="@id/viewEventFragment" />
+        <action
+            android:id="@+id/action_dashboardFragment_to_addEventFragment"
+            app:destination="@id/addEventFragment" />
+        <action
+            android:id="@+id/action_dashboardFragment_to_smsFragment"
+            app:destination="@id/smsFragment" />
+        <action
+            android:id="@+id/action_dashboardFragment_to_searchFilterFragment"
+            app:destination="@id/searchFilterFragment" />
+    </fragment>
+
+    <!-- Action fragments -->
+    <fragment
+        android:id="@+id/editEventFragment"
+        android:name="com.example.korycs360projecttwo.EditEventFragment"
+        android:label="EditEventFragment" />
+    <fragment
+        android:id="@+id/viewEventFragment"
+        android:name="com.example.korycs360projecttwo.ViewEventFragment"
+        android:label="ViewEventFragment" />
+    <fragment
+        android:id="@+id/addEventFragment"
+        android:name="com.example.korycs360projecttwo.AddEventFragment"
+        android:label="AddEventFragment" />
+    <fragment
+        android:id="@+id/smsFragment"
+        android:name="com.example.korycs360projecttwo.SMSFragment"
+        android:label="smsFragment" />
+    <fragment
+        android:id="@+id/searchFilterFragment"
+        android:name="com.example.korycs360projecttwo.SearchFilterFragment"
+        android:label="SearchFilterFragment" />
+
+</navigation>

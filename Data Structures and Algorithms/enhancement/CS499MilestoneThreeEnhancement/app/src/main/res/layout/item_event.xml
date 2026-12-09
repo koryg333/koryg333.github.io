@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:padding="8dp">
+
+    <!-- Event name display -->
+    <TextView
+        android:id="@+id/eventName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="2"
+        android:gravity="center_horizontal"
+        android:text="@string/event_name_entry"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <!-- Event date display -->
+    <TextView
+        android:id="@+id/eventDate"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:text="@string/event_entry_date"
+        android:textSize="14sp" />
+
+    <!-- Event time display -->
+    <TextView
+        android:id="@+id/eventTime"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:text="@string/time_entry"
+        android:textSize="14sp" />
+
+    <!-- View button -->
+    <ImageButton
+        android:id="@+id/viewButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/view_event"
+        android:src="@android:drawable/ic_dialog_info" />
+
+    <!-- Edit button -->
+    <ImageButton
+        android:id="@+id/editButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/edit_event"
+        android:src="@android:drawable/ic_menu_edit" />
+
+    <!-- Delete button -->
+    <ImageButton
+        android:id="@+id/deleteButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/delete_event"
+        android:src="@android:drawable/ic_menu_delete" />
+
+</LinearLayout>
