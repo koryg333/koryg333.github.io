@@ -16,7 +16,9 @@ const getTripAnalytics = async (req, res) => {
     } catch (error) {
         console.error('Error generating trip analytics:', error);
 
-        // Log underlying error server-side while returning a not descriptive message to client
+        // Log underlying error server-side while returning a not descriptive message to client.
+        // Avoids Improper Error Handling (CWE-209) vulnerability, which occurs when an application
+	// leaks sensitive internal details in an error message
         return res.status(500).json({
             message: 'Unable to generate trip analytics'
         });

@@ -9,6 +9,8 @@ const options = {
 /* GET travel view */
 const travel = async function (req, res, next) {
     try {
+	// Make an API request, convert the raw response into usable JavaScript data, and pause
+	// the function until everything finishes
         // const trips = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
         await fetch(tripsEndpoint, options).then((response) => response.json()).then((json) => {
         let message = null;

@@ -6,10 +6,12 @@ import androidx.room.PrimaryKey;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-// Database object
+// Database object, each event instance maps to one row in the event table
 @Entity(tableName = "event")
 public class Event {
     // Database variables
+    // Room generates this identifier for new records which allows other screens
+    // and alarms to refer to an event consistently
     @PrimaryKey(autoGenerate = true)
     private int id;
     @ColumnInfo(name = "Event Name")
@@ -20,7 +22,8 @@ public class Event {
     @ColumnInfo(name = "Time")
     private LocalTime time;
 
-    // Constructor for event database
+    // Constructor for event database. The same constructor supports new records and existing records
+    // which IDs are retained during edits.
     public Event(int id, String eventName, String eventDescription, LocalDate date, LocalTime time) {
         this.eventName = eventName;
         this.eventDescription = eventDescription;

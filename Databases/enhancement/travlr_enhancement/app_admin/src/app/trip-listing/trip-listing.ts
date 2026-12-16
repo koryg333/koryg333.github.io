@@ -32,7 +32,7 @@ export class TripListing implements OnInit {
     this.router.navigate(['add-trip']);
   }
 
-  // Get trips
+  // Get all of the trips, show count of trips, and log any errors
   private getStuff(): void { 
     this.tripData.getTrips() 
       .subscribe({

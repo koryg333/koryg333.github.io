@@ -24,8 +24,12 @@ public class DatabaseManager {
 		return DriverManager.getConnection(dbUrl);
 	}
 	
-	// Initialize the database schema by creating the three tables if not already present
+	// Initialize the database schema by creating the three tables if not already present.
+	// Use CREATE TABLE IF NOT EXISTS so initialization does not replace existing data.
 	public void initializeTables() {
+		// Define the Contacts table and enforce field-length
+		// restrictions used by the Contact model. The primary key
+		// prevents multiple contacts from having the same ID
 		String createContactsTable = """
 				CREATE TABLE IF NOT EXISTS Contacts (
 					contactID TEXT PRIMARY KEY NOT NULL CHECK(length(contactId) <= 10),
@@ -35,7 +39,11 @@ public class DatabaseManager {
 					address TEXT NOT NULL CHECK(length(address) <= 30)
 				);
 				""";
-		
+
+		// Define the Tasks table and enforce field-length
+		// restrictions used by the Task model (such as name,
+		// description, or ID). The primary key prevents
+		// multiple tasks from having the same ID
 		String createTasksTable = """
 				CREATE TABLE IF NOT EXISTS Tasks (
 				taskId TEXT PRIMARY KEY NOT NULL CHECK(length(taskId) <= 10),
@@ -43,7 +51,12 @@ public class DatabaseManager {
 				description TEXT NOT NULL CHECK(length(description) <= 50)
 				);
 				""";
-		
+
+		// Define the Appointments table and enforce field-length
+		// restrictions used by the Appointment model. The primary key
+		// prevents multiple tasks from having the same ID. Appointment
+		// date is stored as an integer due to SQLite lacking date storage.
+		// This allows Java Date objects to be converted to and from an integer.
 		String createAppointmentsTable = """
 				CREATE TABLE IF NOT EXISTS Appointments (
 					appointmentId TEXT PRIMARY KEY NOT NULL CHECK(length(appointmentId) <= 10),
@@ -52,7 +65,8 @@ public class DatabaseManager {
 				);
 				""";
 		
-		// Enable SQLite foreign keys and create the Contact, Task, and Appointment tables
+		// Enable SQLite foreign keys and create the Contact, Task, and Appointment tables.
+		// Closing database connections afterwards prevents memory leaks and locked DB files.
 		try (Connection conn = getConnection();
 				Statement st = conn.createStatement()) {
 			st.execute("PRAGMA foreign_keys = ON;");

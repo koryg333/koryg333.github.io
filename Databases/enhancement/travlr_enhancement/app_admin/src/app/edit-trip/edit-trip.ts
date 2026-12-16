@@ -6,6 +6,8 @@ from "@angular/forms";
 import { TripData } from '../services/trip-data'; 
 import { Trip } from '../models/trip';
 
+// Component responsibler for loading existing trip records, pre-populating
+// reactive form with details, and submitting updates to the backend
 @Component({ 
   selector: 'app-edit-trip', 
   standalone: true, 
@@ -13,7 +15,6 @@ import { Trip } from '../models/trip';
   templateUrl: './edit-trip.html', 
   styleUrl: './edit-trip.css' 
 }) 
-
 export class EditTrip implements OnInit {
   public editForm!: FormGroup; 
   trip!: Trip; 
@@ -26,16 +27,20 @@ export class EditTrip implements OnInit {
     private tripDataService: TripData
   ) {} 
 
+  // Lifecycle hook executed when intializing
+  // Validates stored trip code, builds reactive form,
+  // and fetches existing trip data to populate fields.
   ngOnInit() : void { 
-    // Retrieve stashed trip ID 
+    // Retrieve stashed trip ID from browser localStorage
     let tripCode = localStorage.getItem("tripCode"); 
+    // Alert the user and redirect to home page if no tripCode found
     if (!tripCode) { 
       alert("Something wrong, couldn't find where I stashed tripCode!"); 
       this.router.navigate(['']); 
       return; 
     } 
 
-    // Lifecycle hook running upon component initalization
+    // Lifecycle hook running upon component initalization, initialize the reactive form
     console.log('EditTrip::ngOnInit'); 
     console.log('tripcode:' + tripCode);
     this.editForm = this.formBuilder.group({ 
@@ -50,14 +55,14 @@ export class EditTrip implements OnInit {
       description: ['', Validators.required] 
     }) 
 
-    // Get trip for editing through tripCode
+    // Fetch the existing trip details from the API using the retrieved tripCode
     this.tripDataService.getTrip(tripCode) 
       .subscribe({ 
         next: (value: any) => { 
           this.trip = value; 
-          // Populate our record into the form 
+          // Populate record into the form with the first matching trip record 
           this.editForm.patchValue(value[0]); 
-          // Failure to obtain proper trip
+          // Set status message based on whether trip data was returned
           if(!value) 
           { 
             this.message = 'No Trip Retrieved!'; 
@@ -68,27 +73,30 @@ export class EditTrip implements OnInit {
           } 
           console.log(this.message); 
         }, 
-        // HTTP exception or server failure
+        // Handle HTTP exception or server errors
         error: (error: any) => { 
           console.log('Error: ' + error); 
         } 
       }) 
   }
 
+  // Handles form submission. Validates the form and sends the updated trip
+  // data to the API, then navigates back to the home view after success
   public onSubmit() 
   { 
     this.submitted = true; 
 
     if(this.editForm.valid) 
     { 
-      // Update all values changed during edits
+      // Update all values changed during edits, if all form validators pass
       this.tripDataService.updateTrip(this.editForm.value) 
         .subscribe({
           next: (value: any) => { 
-            console.log(value); 
+            console.log(value); \
+	    // Redirect to the main page after successful update
             this.router.navigate(['']); 
           }, 
-          // HTTP exception or server failure
+          // Handle HTTP exception or server error during update
           error: (error: any) => { 
             console.log('Error: ' + error); 
           } 

@@ -25,15 +25,17 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-
 public class SearchFilterFragment extends Fragment {
 
     public static final String RESULT_REQUEST_KEY = "search_filter_result";
+    // The keys form the results shared with DashboardFragment.
+    // Returning IDs avoids passing whole database objects
     public static final String RESULT_EVENT_IDS = "eventIds";
 
     private static final String SELECTED_COLOR = "#03A9F4";
     private static final String DEFAULT_COLOR = "#626262";
 
+    // Sort option for both choices
     private enum SortOption {
         CHRONOLOGICAL,
         ALPHABETICAL
@@ -60,6 +62,8 @@ public class SearchFilterFragment extends Fragment {
     private LocalDate rangeEnd;
 
     // Executor service for asynchronous operations
+    // Database filtering and sorting take time as list grows,
+    // so keep it off the main thread
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM/dd/yyyy");
@@ -80,6 +84,7 @@ public class SearchFilterFragment extends Fragment {
 
         searchView = view.findViewById(R.id.searchView);
 
+	// Define buttons for each one on the screen
         chooseDateButton = view.findViewById(R.id.chooseDateButton);
         dateRangeButton = view.findViewById(R.id.dateRangeButton);
 
@@ -94,6 +99,8 @@ public class SearchFilterFragment extends Fragment {
 
         updateSelectionStyle();
 
+	// Each control updates the selection, the actual query waits
+	// until Apply so users can make choices before running it
         chooseDateButton.setOnClickListener(v -> showDatePicker());
         dateRangeButton.setOnClickListener(v -> showDateRangePicker());
 
@@ -153,9 +160,11 @@ public class SearchFilterFragment extends Fragment {
 
         // Show date picker dialog box
         DatePickerDialog dialog = new DatePickerDialog(requireContext(), (picker, year, month, day) -> {
+	    // DatePicker reports months from 0 to 11, while LocalDate expects a greater amount, so plus one
             selectedDate = LocalDate.of(year, month + 1, day);
 
-            // Clear existing date ranges
+            // Clear existing date ranges. Keep the date-filter modes seperate
+	    // so applying cannot combine single date with a range
             rangeStart = null;
             rangeEnd = null;
 
@@ -180,6 +189,8 @@ public class SearchFilterFragment extends Fragment {
         DatePickerDialog dialog = new DatePickerDialog(requireContext(), (picker, year, month, day) -> {
             LocalDate start = LocalDate.of(year, month + 1, day);
 
+	    // Choosing a range replaces any single-date selection and resets
+	    // the previous range before a user chooses a new end date
             selectedDate = null;
             rangeStart = null;
             rangeEnd = null;
@@ -215,6 +226,8 @@ public class SearchFilterFragment extends Fragment {
         // Minimum date for date range
         long minDate = start.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
 
+	// Restrict the end-date picker to selected start date or later,
+	// stopping inverted ranges from being selected
         dialog.getDatePicker().setMinDate(minDate);
 
         // Clear date range when user exits
@@ -229,6 +242,7 @@ public class SearchFilterFragment extends Fragment {
 
     // Clear filters when user presses button
     private void clearFilters() {
+	// Clear query without submitting a search
         searchView.setQuery("", false);
 
         selectedDate = null;
@@ -252,7 +266,9 @@ public class SearchFilterFragment extends Fragment {
 
     // Apply filters and return to dashboard
     private void applyFilters() {
-        // Capture selections before starting the operations
+        // Capture selections before using the worker thread. Keep every
+	// selection before using the worker thread, Android views should
+	// be read on the main thread and not from executor task
         String query = searchView.getQuery().toString().trim();
 
         LocalDate dateFilter = selectedDate;
@@ -268,6 +284,8 @@ public class SearchFilterFragment extends Fragment {
             try {
                 // Retrieve events from Room database
                 List<Event> databaseEvents = eventDAO.getEvents();
+		// Work on a seperate list so filtering and in-place quicksort do
+		// not reorder or remove items from the results. 
                 List<Event> results = new ArrayList<>(databaseEvents);
 
                 // Apply specific date filtering
@@ -277,7 +295,8 @@ public class SearchFilterFragment extends Fragment {
                     results = EventAlgorithms.filterByDateRange(results, startFilter, endFilter);
                 }
 
-                // Search for an event name (must be exact)
+                // Search for an event name (must be exact). Binary search expects
+		// alphabetical order, so sort the current date-filtered subset
                 if (!query.isEmpty()) {
                     if (results.size() > 1) {
                         EventAlgorithms.quickSortAlphabetical(results, 0, results.size() - 1);
@@ -286,7 +305,8 @@ public class SearchFilterFragment extends Fragment {
                     results = EventAlgorithms.binarySearch(results, query);
                 }
 
-                // Quicksort by chronological or alphabetical order
+                // Quicksort by chronological or alphabetical order. Apply the selected ordering
+		// after filtering and searching so dashboard receives only matching events in the order chosen
                 if (results.size() > 1) {
                     if (sortOption == SortOption.CHRONOLOGICAL) {
                         EventAlgorithms.quickSortChronological(results, 0, results.size() - 1);
@@ -300,7 +320,9 @@ public class SearchFilterFragment extends Fragment {
                     Collections.reverse(results);
                 }
 
-                // Return event IDs in resulting order
+                // Return event IDs in resulting order. Send primary keys back to
+		// the dashboard, which reeloads the event objects while keeping
+		// the order
                 ArrayList<Integer> eventIds = new ArrayList<>();
 
                 for (Event event : results) {
@@ -312,6 +334,8 @@ public class SearchFilterFragment extends Fragment {
                 if (activity != null) {
                     // Return searched or sorted event results
                     activity.runOnUiThread(() -> {
+			// Ignore the result if user has already left the fragment,
+			// because the view/navigation may no longer exist
                         if (!isAdded()) {
                             return;
                         }
@@ -349,6 +373,8 @@ public class SearchFilterFragment extends Fragment {
 
     @Override
     public void onDestroy() {
+	// Stop fragment from accepting more background tasks after
+	// it has been destroyed, this executor only belongs to the instance
         super.onDestroy();
         executor.shutdown();
     }

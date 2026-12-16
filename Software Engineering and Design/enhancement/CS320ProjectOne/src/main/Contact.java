@@ -8,6 +8,8 @@ public class Contact {
 	private String phone;
 	private String address;
 	
+	// Generate sequential contact IDs so each generated value 
+	// is obtained through a thread-safe increment operation
 	private static final AtomicLong Id = new AtomicLong();
 	
 	// Empty constructor
@@ -17,17 +19,24 @@ public class Contact {
 	
 	// 4-argument Contact constructor
 	public Contact(String firstName, String lastName, String phone, String address) {
-		// Increment ID before continuing to next constructor
+		// Obtain next generated ID, then leave field assignment
+		// and validation to constructor that accepts contact ID
 		this(firstName, lastName, phone, address, String.valueOf(Id.getAndIncrement()));
 	}
 	
 	// 5-argument Contact constructor
 	public Contact(String firstName, String lastName, String phone, String address, String contactID) {
+		// Validate the ID and contact info before storing them.
+		// IDs may contain up to 10 characters, names must be not null
+		// and shorter than 10 characters, phone numbers must be exactly
+		// 10 characters, and addresses must be not null and no longer than
+		// 30 characters.
 		if (contactID == null || contactID.length() > 10) {
 			throw new IllegalArgumentException("Invalid contact ID");
 		}
 		
-		// Generate unique IDs per contact 
+		// Store the given contact ID. The generated ID constructor
+		// gives a sequential value, while the primary key ensures uniqueness
 		this.contactID = contactID;
 
 		if (firstName == null || firstName.isEmpty() || firstName.length() > 10) {
@@ -55,12 +64,14 @@ public class Contact {
 		}
 	}
 	
-	// Sync ID counter to DAO
+	// Increase the counter to the next available
+	// database ID. Math.max prevents itself from moving the counter
+	// backward when it has already moved beyond the stored records.	
 	public static void syncIdCounter(long nextId) {
 		Id.updateAndGet(current -> Math.max(current, nextId));
 	}
 	
-	// Setters 
+	// Setters (repeat the constructor validation rules so changes cannot assign invalid information)
 	public void setFirstName(String firstName) {
 		if (firstName == null || firstName.isEmpty() || firstName.length() > 10) {
 			throw new IllegalArgumentException("Invalid first name");

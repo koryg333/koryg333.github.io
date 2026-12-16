@@ -11,13 +11,16 @@ public class SMSReminderReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-        // Check if sending SMS reminders is not granted
+        // Check if sending SMS reminders is not granted. Permission
+	// may have been revoked after alarm was created, so check again
+	// at delivery time.
         if (context.checkSelfPermission(Manifest.permission.SEND_SMS)
                 != PackageManager.PERMISSION_GRANTED) {
             return;
         }
 
-        // Create an intent to pass the event details
+        // Create an intent to pass the event details. The scheduler places the values in
+	// the intent so the receiver can use the reminder without querying the database or UI
         String eventName = intent.getStringExtra("eventName");
         String eventDate = intent.getStringExtra("eventDate");
         String eventTime = intent.getStringExtra("eventTime");

@@ -25,6 +25,8 @@ public class EventAlgorithms {
 
 
     // Sorts events alphabetically using Quicksort.
+    // This uses the same in-place partition method as date/time sort, but compares
+    // event names for primary ordering
     public static void quickSortAlphabetical(List<Event> events, int low, int high){
         if (low >= high || low < 0) {
             return;
@@ -49,6 +51,8 @@ public class EventAlgorithms {
             return matches;
         }
 
+	// Binary search only works on alphabetically sorted list, so whoever
+	// calls it sorts before using this method
         int l = 0;
         int r = events.size() - 1;
         int found = -1;
@@ -58,6 +62,8 @@ public class EventAlgorithms {
             int m = l + (int) Math.floor((r - l)/ 2);
 
             // Make search case-insensitive
+	    // Use the same case-insensitive comparison as alphabetical sort
+	    // so ones with exact letters but different capitalization work
             int c = events.get(m).getEventName().compareToIgnoreCase(search);
 
             if (c == 0) {
@@ -74,7 +80,9 @@ public class EventAlgorithms {
             return matches;
         }
 
-        // Because multiple events can have the same name, perform binary search more than once
+        // Because multiple events can have the same name, perform binary search more than once.
+	// A normal binary search can stop at any duplicate, expand left and right so that 
+	// every event with the same name is returned
         int i = found;
         while (i >= 0 && events.get(i).getEventName().equalsIgnoreCase(search)) {
             matches.add(0, events.get(i));
@@ -91,6 +99,8 @@ public class EventAlgorithms {
     }
 
     // Filter events within an inclusive date range. Uses linear time complexity (O(n))
+    // Use single pass because the input does not need to be pre-sorted by date, which
+    // a binary-search lookup would need
     public static List<Event> filterByDateRange(List<Event> events, LocalDate startDate,
                                                 LocalDate endDate) {
         List<Event> eventResults = new ArrayList<>();
@@ -107,6 +117,8 @@ public class EventAlgorithms {
     }
 
     // Filter events matching a specific date string using ISO-8601
+    // Return a seperate result list without having to remove entries from the given
+    // list, which also might be used for later sorting
     public static List<Event> filterByDate(List<Event> events, String date) {
         List<Event> eventResults = new ArrayList<>();
 
@@ -126,6 +138,8 @@ public class EventAlgorithms {
     }
 
     // Partitions the list around a pivot using the Lomuto partition scheme for date/time sorting
+    // Lomuto partitioning places last element as the pivot, and then moves the earlier date and
+    // time values to its left for recursive sort
     public static int partitionDateTime(List<Event> events, int low, int high){
         Event pivot = events.get(high);
 
@@ -157,7 +171,9 @@ public class EventAlgorithms {
         return i + 1;
     }
 
-    // Partition list around a pivot for alphabetical sorting
+    // Partition list around a pivot for alphabetical sorting.
+    // Compare names first and dates second so duplicate names have predictable
+    // date-based order before the quicksort partitions continue
     public static int partitionAlphabetical(List<Event> events, int low, int high){
         Event pivot = events.get(high);
 

@@ -8,6 +8,9 @@ public class Appointment {
 	Date appointmentDate;
 	String description;
 	
+	// AtomicLong is used because it ensures new appointments get a guaranteed
+	// unqiue, sequential ID even if multiple threads create appointments at
+	// the same time
 	private static final AtomicLong Id = new AtomicLong();
 
 	// Default constructor
@@ -15,7 +18,10 @@ public class Appointment {
 		this.appointmentId = "";
 	}
 	
-	// 2-argument Appointment constructor 
+	// 2-argument Appointment constructor. The two-argument-constructor delegates
+	// to the four-argument constructor to reuse validation and initialization logic
+	// to avoid duplicate code. It automatically generates unique appointment IDs and
+	// passes true to enforce dates are in the future.
 	public Appointment(Date date, String description) {
 		// Increment ID before continuing to next constructor
 		this(String.valueOf(Id.getAndIncrement()), date, description, true);
@@ -39,6 +45,8 @@ public class Appointment {
 			this.description = description;
 		}
 			
+		// Use futureDate because new appointments cannot have a date
+		// in the past, while allowing historical dates when loading records
 		if (date == null || (futureDate && date.before(new Date()))) {
 			throw new IllegalArgumentException("Invalid appointment date");
 		} else {
@@ -46,7 +54,8 @@ public class Appointment {
 		}
 	}
 			
-	// Sync ID counter to DAO
+	// Sync ID counter to DAO. Advances the in-memory ID counter past records loaded
+	// from storage so new objects do not reuse IDs and prevent primary key collisions
 	public static void syncIdCounter(long nextId) {
 		Id.updateAndGet(current -> Math.max(current, nextId));
 	}

@@ -18,14 +18,14 @@ export class AddTrip implements OnInit {
   addForm!: FormGroup; 
   submitted = false; 
 
-  // Dependencies via the constructor
+  // Dependencies (form building, routing, trip data API) via the constructor
   constructor( 
     private formBuilder: FormBuilder, 
     private router: Router, 
     private tripService: TripData
   ) { } 
 
-  // Lifecycle hook running upon component initalization
+  // Lifecycle hook running upon component initalization. id_ is left optional because MongoDB auto-generates it
   ngOnInit() { 
     this.addForm = this.formBuilder.group({ 
       _id: [], 
@@ -40,18 +40,18 @@ export class AddTrip implements OnInit {
     }) 
   } 
 
-  // Submission logic
+  // Validates the form upon submission and sends the payload to the backend API
   public onSubmit() { 
     this.submitted = true; 
     if(this.addForm.valid){ 
       this.tripService.addTrip(this.addForm.value) 
         .subscribe({ 
-          // Successful HTTP response
+          // Navigate back to main trip listing on a successful HTTP POST response
           next: (data: any) => { 
             console.log(data); 
             this.router.navigate(['']); 
           }, 
-          // HTTP exception or server failure
+          // Log HTTP exception or server failure
           error: (error: any) => {
             console.log('Error: ' + error); 
           }

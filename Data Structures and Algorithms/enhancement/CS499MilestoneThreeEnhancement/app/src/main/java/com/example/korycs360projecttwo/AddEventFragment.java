@@ -21,6 +21,7 @@ public class AddEventFragment extends Fragment {
     // Database instances and their executor
     private EventDatabase eventDatabase;
     private EventDAO eventDAO;
+    // Keep Room calls off the UI thread and run fragment's tasks in order
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
@@ -49,7 +50,7 @@ public class AddEventFragment extends Fragment {
         Button addEventButton = view.findViewById(R.id.addEventButton);
         Button cancelButton = view.findViewById(R.id.cancelButton);
 
-        // Include databases
+        // Include databases so this screen works with the persisted records
         eventDatabase = eventDatabase.getDatabase(requireContext());
         eventDAO = eventDatabase.eventDao();
 
@@ -70,7 +71,8 @@ public class AddEventFragment extends Fragment {
         String timeText = timeField.getText().toString().trim();
         String description = descriptionField.getText().toString().trim();
 
-        // Input validation for empty user input fields
+        // Input validation for empty user input fields. Reject incomplete records before parsing
+	// or starting database tasks to prevent issues with blank values.
         if (eventName.isEmpty() || dateText.isEmpty() || timeText.isEmpty() || description.isEmpty()) {
             Toast.makeText(requireContext(), "All fields are required", Toast.LENGTH_SHORT).show();
             return;
@@ -78,6 +80,8 @@ public class AddEventFragment extends Fragment {
 
         // Insert event into the database using insert query
         try {
+	    // Parse into java time values so the model and Room converters
+	    // receive dates and times instead of unvalidated text
             LocalDate date = LocalDate.parse(dateText);
             LocalTime time = LocalTime.parse(timeText);
 
@@ -86,6 +90,8 @@ public class AddEventFragment extends Fragment {
             // Run database query off the main thread
             executor.execute(() -> {
                 try {
+		    // Use the ID for the object because the alarm
+	            // uses it to identify and later cancel the reminder
                     long eventId = eventDAO.insert(event);
 
                     // Create a new event
@@ -94,7 +100,7 @@ public class AddEventFragment extends Fragment {
                     // Schedule the event's SMS reminder
                     SMSReminderScheduler.scheduleReminder(requireContext(), savedEvent);
 
-                    // Toast and navigate back to dashboard
+                    // Toast and navigate back to dashboard using the UI thread
                     requireActivity().runOnUiThread(() -> {
                         Toast.makeText(requireContext(), "Event successfully added", Toast.LENGTH_SHORT).show();
                         NavHostFragment.findNavController(this).popBackStack();

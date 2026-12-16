@@ -3,20 +3,24 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Trip } from '../models/trip';
 
+// Defines structure of aggregated trip analytics data returned by backend
 export interface TripAnalytics {
+    // Statistics of all available trips
     summary: {
         totalTrips: number;
         avgPrice: number;
         minPrice: number;
         maxPrice: number;
     };
-
+  
+    // Breakdown of trip counts and average pricing grouped by resort/destination
     destinationDistribution: {
         resort: string;
         tripCount: number;
         avgPrice: number;
     }[];
 
+    // Monthly departure volume by year and month
     departureTrends: {
         year: number;
         month: number;
@@ -24,6 +28,8 @@ export interface TripAnalytics {
     }[];
 }
 
+// Service responsible for fetching trip analytics from the backend.
+// Provided at the root so an instrance is shared
 @Injectable({
     providedIn: 'root'
 })
@@ -32,6 +38,7 @@ export class AnalyticsData{
 
     constructor(private http: HttpClient) {}
 
+    // Sends a GET request to fetch aggregated trip analytics
     getTripAnalytics(): Observable<TripAnalytics> {
         return this.http.get<TripAnalytics>(this.apiUrl);
     }

@@ -23,7 +23,8 @@ export class TripCard {
     console.log('TripCard ngOnInit:', this.trip);
   }
 
-  // Navigate to edit screen when user presses edit button
+  // Remove item using its trip code, set the item using its trip code
+  // navigate to edit screen when user presses edit button
   public editTrip(trip: Trip) {
     localStorage.removeItem('tripCode');
     localStorage.setItem('tripCode', trip.code);

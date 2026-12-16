@@ -36,6 +36,8 @@ import java.util.Arrays;
 public class DashboardFragment extends Fragment implements DashboardGridAdapter.OnEventActionListener {
     private EventDAO eventDAO;
     private RecyclerView recyclerView;
+
+    // Clearing/refilling the list updates displayed data without needing to create new adapter
     private final List<Event> dataList = new ArrayList<>();
 
     private Button addButton;
@@ -44,7 +46,8 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
     private Button searchFilterButton;
 
 
-    // Ensure database operations do not run on main UI thread
+    // Ensure database operations do not run on main UI thread. Database
+    // work on one background thread to prevent interference with main thread
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
@@ -70,9 +73,11 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Seed sample events for testing and demonstrative purposes
+        // Queue seeding before loadEvents(). The initial list load runs after any first
+	// time sample inserts. Seed sample events for testing and demonstrative purposes
         seedSampleEvents();
 
+	// Setup recycler view and UI buttons
         recyclerView = view.findViewById(R.id.eventRecyclerView);
         addButton = view.findViewById(R.id.addButton);
         smsNotifButton = view.findViewById(R.id.smsNotifButton);
@@ -82,13 +87,17 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
         recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 1));
         recyclerView.setAdapter(new DashboardGridAdapter(dataList, this));
 
+	// Load all events
         loadEvents();
 
+	// Create on click listeners for all buttons (not including the recycler view's own) present 
         addButton.setOnClickListener(v -> navigateToAddEvent());
         smsNotifButton.setOnClickListener(v -> navigateToSMS());
         searchFilterButton.setOnClickListener(v -> navigateToSearchFilter());
 
-        // Listen for returned event IDs so the dashboard can reflect filters and sorting criteria
+        // Listen for returned event IDs so the dashboard can reflect filters and sorting criteria.
+	// Use the view lifecycle owner so the callback is part of the current dashboard view and is
+	// deleted when that view is destroyed
         getParentFragmentManager().setFragmentResultListener(
             SearchFilterFragment.RESULT_REQUEST_KEY,
                 getViewLifecycleOwner(),
@@ -133,14 +142,16 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
             try {
                 List<Event> allEvents = eventDAO.getEvents();
 
-                // Index events by ID for constant time lookups
+		// The filter screen returns IDs in the order requested, not whole
+		// Event objects. Index events by ID for constant time lookups
                 Map<Integer, Event> eventMap = new HashMap<>();
 
                 for (Event event : allEvents) {
                     eventMap.put(event.getId(), event);
                 }
 
-                // Reconstruct the result list in the user's selected order
+                // Iterating over the IDs preserves order produced by
+		// the selected sort. Reconstruct the result list in the user's selected order
                 List<Event> results = new ArrayList<>();
 
                 for (Integer id : eventIds) {
@@ -151,8 +162,10 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
                         results.add(event);
                     }
                 }
-
+		
+		// Switch to the main thread because UI components like RecyclerView cannot be updated from a background thread
                 requireActivity().runOnUiThread(() -> {
+		    // Prevent crashes if the fragment was removed or deleted while the background task was running
                     if (!isAdded() || recyclerView == null) {
                         return;
                     }
@@ -163,6 +176,7 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
                     RecyclerView.Adapter adapter = recyclerView.getAdapter();
 
                     if (adapter != null) {
+			// Refresh the entire list to reflect the updated dataset
                         adapter.notifyDataSetChanged();
                     }
 
@@ -194,6 +208,8 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
         executor.execute(() -> {
 
             try {
+		// Load records on the worker thread because Room must
+		// not work on the main thread
                 List<Event> events = eventDAO.getEvents();
 
                 requireActivity().runOnUiThread(() -> {
@@ -218,7 +234,8 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
     private void deleteEvent(Event event) {
         executor.execute(() -> {
             try {
-                // Cancel SMS reminder
+                // Cancel SMS reminder. Alarms exist seperately from Room rows, so
+		// cancel scheduled reminder before deleting its event
                 SMSReminderScheduler.cancelReminder(requireContext(), event);
 
                 // Delete from Room database
@@ -240,6 +257,8 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
         executor.execute(() -> {
 
             try {
+		// Re-read the record by the primary key so the navigation
+		// uses the current version rather than the adapter's
                 Event databaseEvent = eventDAO.getEventById(event.getId());
 
                 requireActivity().runOnUiThread(() -> {
@@ -314,6 +333,8 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
     private void seedSampleEvents() {
         Context context = requireContext().getApplicationContext();
 
+	// Run seeding on the same worker as database access, preventing
+	// initialization inserts from colliding with other Room operations
         executor.execute(() -> {
             SharedPreferences preferences = context.getSharedPreferences(
                     "EventSeedPreferences", Context.MODE_PRIVATE);
@@ -323,7 +344,8 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
                 return;
             }
 
-            // Save the flag before insertion
+            // Save the flag before insertion. Commit the one-time flag before inserting
+	    // so a dashboard does not queue another copy of the sample set
             boolean saved = preferences.edit()
                     .putBoolean("sample_events_inserted", true)
                     .commit();
@@ -332,7 +354,9 @@ public class DashboardFragment extends Fragment implements DashboardGridAdapter.
                 android.util.Log.e("EventSeed", "Could not save seed flag.");
                 return;
             }
-
+	
+	    // Several sample names repeat on purpose, giving the search code
+            // duplicate matches to search and the sort code multiple records to order
             List<Event> sampleEvents = Arrays.asList(
                     new Event(0, "Study Session", "Review coursework and assignments.",
                             LocalDate.parse("2026-12-01"), LocalTime.parse("09:00")),

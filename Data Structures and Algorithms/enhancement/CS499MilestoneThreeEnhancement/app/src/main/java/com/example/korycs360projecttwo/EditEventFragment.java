@@ -19,6 +19,9 @@ import java.util.concurrent.Executors;
 public class EditEventFragment extends Fragment {
     // DAO to perform database operations on Events and executing them off main thread
     private EventDAO eventDAO;
+
+    // Keep database read/writes off UI thread while editing is
+    // responsive while Room works with the event
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     // Current event instance loaded from database
@@ -67,7 +70,9 @@ public class EditEventFragment extends Fragment {
             return;
         }
 
-        // Retrieve the unique identifier passed to the fragment
+        // Retrieve the unique identifier passed to the fragment. Passing
+	// only the primary key keeps navigation args small and lets the
+	// screen retrieve the latest event values from Room.
         int eventId = getArguments().getInt("eventId");
 
        executor.execute(() -> {
@@ -80,7 +85,8 @@ public class EditEventFragment extends Fragment {
                        return;
                    }
 
-                   // Set current event to the event being edited
+                   // Set current event to the event being edited. Retains the original
+		   // record so saving edits updates this row and not a new one
                    curEvent = event;
 
                    // Set the text within the fields to the current details
@@ -102,7 +108,8 @@ public class EditEventFragment extends Fragment {
 
     // Save event to the database
     private void saveEvent() {
-        // Prevent saving the event if the event has not finished loading
+        // Prevent saving the event if the event has not finished loading. This
+	// means that the update does not go through until the original record is available
         if (curEvent == null) {
             Toast.makeText(requireContext(), "Event has not finished loading", Toast.LENGTH_SHORT).show();
             return;
@@ -125,12 +132,14 @@ public class EditEventFragment extends Fragment {
             LocalDate date = LocalDate.parse(eventDate);
             LocalTime time = LocalTime.parse(eventTime);
 
-            // Construct an updated event
+            // Construct an updated event. Preserves the primary key so Room
+	    // treats this as an update instead of a new event
             Event updatedEvent = new Event(curEvent.getId(), eventName, eventDescription, date, time);
 
             executor.execute(() -> {
                 try {
-                    // Cancel old reminder
+                    // Cancel old reminder. Old alarm contains previous date and time,
+		    // so cancel it before saving
                     SMSReminderScheduler.cancelReminder(
                             requireContext(),
                             curEvent
@@ -139,7 +148,7 @@ public class EditEventFragment extends Fragment {
                     // Update database
                     eventDAO.updateEvent(updatedEvent);
 
-                    // Schedule new reminder
+                    // Schedule new reminder. Recreate the alarm from updated values
                     SMSReminderScheduler.scheduleReminder(
                             requireContext(),
                             updatedEvent

@@ -25,7 +25,8 @@ public class ViewEventFragment extends Fragment {
     private TextView timeDisplay;
     private TextView descriptionDisplay;
 
-    // Executor
+    // Executor, which reads the selected row off the UI thread so
+    // that lookups do not interrupt rendering of the screen
     private final ExecutorService executor =
             Executors.newSingleThreadExecutor();
 
@@ -60,7 +61,8 @@ public class ViewEventFragment extends Fragment {
 
     // Load event into view event fragment
     private void loadEvent() {
-        // Handle events that cannot be loaded
+        // Handle events that cannot be loaded. Fragment receives an ID during navigation,
+	// so validate it before starting a query so invalid ones do not trigger database lookups.
         if (getArguments() == null || !getArguments().containsKey("eventId")) {
             Toast.makeText( requireContext(), "Event could not be loaded.", Toast.LENGTH_SHORT ).show();
             return;
@@ -71,9 +73,12 @@ public class ViewEventFragment extends Fragment {
         // Executor for keeping view events off main thread
         executor.execute(() -> {
             try {
-                // Get the event in database by its ID
+                // Get the event in database by its ID. Query by primary key
+		// so that latest version of the event displays
                 Event event = eventDAO.getEventById(eventId);
 
+		// Only update TextViews on the main thread after the query
+		// has returned its result
                 requireActivity().runOnUiThread(() -> {
                     if (event == null) {
                         Toast.makeText(requireContext(), "Event not found.", Toast.LENGTH_SHORT).show();
@@ -82,7 +87,8 @@ public class ViewEventFragment extends Fragment {
 
                     curEvent = event;
 
-                    // Set the event details to their respective database entries
+                    // Set the event details to their respective database entries. Keep display
+		    // formatting in the UI, the database retains LocalTime/LocalDate
                     nameDisplay.setText(event.getEventName());
                     descriptionDisplay.setText(event.getEventDescription());
                     dateDisplay.setText(TypeConversion.fromLocalDate(event.getDate()));

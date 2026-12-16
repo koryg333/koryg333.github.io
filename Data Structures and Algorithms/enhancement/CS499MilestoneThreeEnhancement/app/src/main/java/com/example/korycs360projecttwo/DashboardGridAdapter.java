@@ -28,6 +28,7 @@ public class DashboardGridAdapter extends RecyclerView.Adapter<DashboardGridAdap
     @NonNull
     @Override
     public EventViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+	// Inflate a single row only when it needs a new holder. Existing holders are reused
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_event, parent, false);
         return new EventViewHolder(view);
@@ -37,7 +38,9 @@ public class DashboardGridAdapter extends RecyclerView.Adapter<DashboardGridAdap
     public void onBindViewHolder(@NonNull EventViewHolder holder, int pos) {
         Event curItem = eventList.get(pos);
 
-        // Convert date and time objects to readable strings
+        // Convert date and time objects to readable strings. The Event
+	// model stores typed LocalDate/LocaltTime values, while TextView
+	// displays strings, so convert when presenting them.
         String dateString = TypeConversion.fromLocalDate(curItem.getDate());
         String timeString = TypeConversion.fromLocalTime(curItem.getTime());
 
@@ -46,7 +49,8 @@ public class DashboardGridAdapter extends RecyclerView.Adapter<DashboardGridAdap
         holder.textEventDate.setText(dateString != null ? dateString : "");
         holder.textEventTime.setText(timeString != null ? timeString : "");
 
-        // Handle edit button tap
+        // Handle edit button tap. Delegate actions to fragment rather than placing database
+	// or navigation logic in the adapter
         holder.editButton.setOnClickListener(v -> {
             if (actionListener != null) {
                 actionListener.onEditTap(curItem, holder.getAdapterPosition(), v);
@@ -75,7 +79,8 @@ public class DashboardGridAdapter extends RecyclerView.Adapter<DashboardGridAdap
         void onViewClick(Event event, int pos);
     }
 
-    // Hold and cache views for each grid item
+    // Hold and cache views for each grid item.
+    // Cache each row's child views once, binding can then update existing references
     public static class EventViewHolder extends RecyclerView.ViewHolder {
         public final TextView textEventName;
         public final TextView textEventDate;
@@ -98,6 +103,8 @@ public class DashboardGridAdapter extends RecyclerView.Adapter<DashboardGridAdap
     // Return total number of items in the event list
     @Override
     public int getItemCount() {
+	// Returning zero for missing lists prevents RecyclerView from trying to bind items
+	// when there is no source
         return eventList != null ? eventList.size() : 0;
     }
 }

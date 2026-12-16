@@ -16,19 +16,23 @@ export class TripData {
   constructor(private http: HttpClient) {
   }
 
+  // Get trips
   getTrips() : Observable<Trip[]> {
     return this.http.get<Trip[]>(this.url);
   }
 
+  // Add trip
   addTrip(formData: Trip) : Observable<Trip> {
     return this.http.post<Trip>(this.url, formData);
   }
 
+  // Get the trip using its tripCode
   getTrip(tripCode: string) : Observable<Trip[]> {
     // console.log('Inside TripData::getTrips');
     return this.http.get<Trip[]>(this.url + '/' + tripCode);
   }
 
+  // Update the trip data
   updateTrip(formData: Trip) : Observable<Trip> {
     // console.log('Inside TripData::addTrips');
     return this.http.put<Trip>(this.url + '/' + formData.code, formData);

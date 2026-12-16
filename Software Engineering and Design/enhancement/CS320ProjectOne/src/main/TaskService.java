@@ -2,11 +2,15 @@ package main;
 
 import java.util.List;
 
+// The service coordinates operations and leaves
+// persistence to TaskDAO. This separates operations
+// from the SQL statements and JDBC details used for the database.
 public class TaskService {
-	// Instantiate the task DAO
+	// Store the TaskDAO used by this service to access task records
 	private final TaskDAO taskDAO;
 	
-	// Task service constructor
+	// Initialize the database schema, create the TaskDAO, and
+	// sync task IDs with records in the database
 	public TaskService() {
 		DatabaseManager dbManager = new DatabaseManager();
 		dbManager.initializeTables();
@@ -14,19 +18,22 @@ public class TaskService {
 		taskDAO.syncIdFromDB();
 	}
 	
-	// Create Contact service object with DAO
+	// Create TaskService using an existing TaskDAO. This allows
+	// callers to use configured database dependency.
 	public TaskService(TaskDAO taskDAO) {
 		this.taskDAO = taskDAO;
 	}
 	
-	// Add contact with name and description
+	// Create and insert a task using its name and description, then
+	// return the object so the generated ID is accessible.
 	public Task addTask(String name, String description) {
 		Task task = new Task(name, description);
 		taskDAO.insert(task);
 		return  task;
 	}
 	
-	// Add contact with ID and details 
+	// Add and save a task using a given ID and its
+	// name and description. The Task constructor validates these. 
 	public void addTask(String taskId, String name, String description) {
 		Task task = new Task(taskId, name, description);
 		taskDAO.insert(task);
@@ -40,7 +47,8 @@ public class TaskService {
 	    taskDAO.insert(task);
 	}
 	
-	// Return contact
+	// Return the task matching this ID, or null when no matching
+	// database record is found
 	public Task getTask(String taskId) {
 		return taskDAO.findById(taskId);
 	}
@@ -50,7 +58,9 @@ public class TaskService {
 		return taskDAO.findAll();
 	}
 	
-	// Return and validate existing task
+	// Get the task before an update and throw an exception if
+	// the ID does not have a matching record. This prevents
+	// methods from attempting to edit a task that is not stored
 	private Task getExistingTask(String taskId) {
 		Task task = taskDAO.findById(taskId);
 		if (task == null) {
@@ -64,14 +74,16 @@ public class TaskService {
 		taskDAO.delete(taskId);
 	}
 	
-	// Update task's name given the task ID
+	// Get the existing task, change its name
+	// through the setter, then update task through the DAO.
 	public void updateName(String taskId, String name) {
 		Task task = getExistingTask(taskId);
 		task.setName(name);
 		taskDAO.update(task);
 	}
 		
-	// Update task's description given the task ID
+	// Get the existing task, change its description
+	// through the setter, then update task through the DAO.
 	public void updateDescription(String taskId, String description) {
 		Task task = getExistingTask(taskId);
 		task.setDescription(description);

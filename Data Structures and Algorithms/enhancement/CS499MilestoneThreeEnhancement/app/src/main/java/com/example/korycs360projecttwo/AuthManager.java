@@ -26,12 +26,16 @@ public class AuthManager {
     // Shared preferences secure preferences
     private SharedPreferences securePrefs;
 
-    // Constructor that creates the master key and encrypted preferences storage using the context
+    // Constructor that creates the master key and encrypted preferences storage using the context.
+    // Keep credential storage ans password handling outside of the UI fragments,
+    // giving login and registration a shared implementation
     public AuthManager(Context context) {
         try {
-            // Generate the master key
+            // Generate the master key, which protects encrypted data at rest
             MasterKey masterKey = new MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build();
 
+	    // Encrypt both preference keys and values so usernames, salts, and hashes
+	    // are not stored as readable unencrypted entries
             securePrefs = EncryptedSharedPreferences.create(context, prefFileName, masterKey, EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV, EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM);
         } catch (GeneralSecurityException | IOException exception) {
             exception.printStackTrace();
@@ -50,18 +54,23 @@ public class AuthManager {
             return false;
         }
 
-        // Generating hashing function's salt
+        // Generating hashing function's salt, which is fresh for each registration
+	// so identical passwords do not produce identical hashes
         byte[] salt = new byte[16];
         SecureRandom secureRandom = new SecureRandom();
         secureRandom.nextBytes(salt);
 
-        // Convert salt to string
+        // Convert salt to string. Base64 makes the random bytes safe to store in
+	// SharedPreferences without changing the salt used in the salt operation
         String saltBase64 = Base64.encodeToString(salt, Base64.NO_WRAP);
 
         // Hash and salt user's password before adding credentials to storage
         String hashedPassword = hashingAlgorithm(password, saltBase64);
 
         // Apply user credentials to database
+	// A newly registered account starts logged out, while registration
+	// avoids silently creating authenticated sessions. apply() persists
+	// values asynchronously without blocking the UI thread
         securePrefs.edit().putString(keyUsername, username).putString(keyPasswordHash, hashedPassword).putString(keyPasswordSalt, saltBase64).putBoolean(keyLoggedIn, false).apply();
 
         // Register the user and return true
@@ -90,7 +99,8 @@ public class AuthManager {
             return false;
         }
 
-        // Generate input hash
+        // Generate input hash. Reuse stored salt during login so the entered
+	// password can be compared against the hash created during registration
         String inputHash = hashingAlgorithm(password, savedPasswordSalt);
 
         // Log in if password's hash matches the input hash
@@ -134,7 +144,9 @@ public class AuthManager {
     public String hashingAlgorithm(String password, String salt) {
         final Argon2Kt argon2Kt = new Argon2Kt();
 
-        // Use ARGON2id to hash password
+        // Use ARGON2id to hash password, which is a hashing function designed
+	// to make large-scale password guessing more difficult and expensive
+	// than using a fast general hash.
         final Argon2KtResult hashResult = argon2Kt.hash(Argon2Mode.ARGON2_ID, password.getBytes(), salt.getBytes(), 2, 65536, 1);
         final String encodedOutput = hashResult.encodedOutputAsString();
 

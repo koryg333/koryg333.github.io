@@ -29,7 +29,9 @@ public class SMSFragment extends Fragment {
     private static final String PHONE_NUMBER = "phone_number";
 
 
-    // Launcher to request SMS permission and handle the user's response
+    // Launcher to request SMS permission and handle the user's response.
+    // The activity result API delivers the permission decision asynchronously,
+    // seperating the request from the screen setup code
     private final ActivityResultLauncher<String> smsPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
@@ -64,7 +66,8 @@ public class SMSFragment extends Fragment {
         phoneNumberField.setHint("Phone number");
         phoneNumberField.setInputType(InputType.TYPE_CLASS_PHONE);
 
-        // Set saved number to phone number
+        // Set saved number to phone number. Pre-fill the last destination
+	// so users do not need to re-enter it every time
         String savedNum = requireContext().getSharedPreferences(SMS_PREFS, Context.MODE_PRIVATE).getString(PHONE_NUMBER, "");
         phoneNumberField.setText(savedNum);
 
@@ -77,7 +80,9 @@ public class SMSFragment extends Fragment {
                 .setPositiveButton("Save", null)
                 .create();
 
-        // Override the Save button listener to validate input before dismissing the dialog
+        // Override the Save button listener to validate input before dismissing the dialog. 
+	// AlertDialog normally dismisses when positive button is tapped. Replacing that
+	// listener keeps the dialog open if field is invalid
         alertDialog.setOnShowListener(dialog -> {
             alertDialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String phoneNumber = phoneNumberField.getText().toString().trim();
@@ -98,6 +103,8 @@ public class SMSFragment extends Fragment {
 
     // Request the SMS permissions if not already granted
     private void requestSMSPermission() {
+	// Avoid showing permission prompt again when already
+	// granted access, proceed directly to getting the number
         if (requireContext().checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) {
             Toast.makeText(requireContext(), "SMS permissions already enabled", Toast.LENGTH_SHORT).show();
             showPhoneNumberDialog();
@@ -109,6 +116,8 @@ public class SMSFragment extends Fragment {
 
     // Save phone numbers into the shared preferences
     private void savePhoneNumber(String phoneNumber) {
+	// Store the destination seperately from login credentials because it
+	// is an app setting used by reminder scheduler and not credentials
         requireContext().getSharedPreferences(SMS_PREFS, Context.MODE_PRIVATE).edit().putString(PHONE_NUMBER, phoneNumber).apply();
     }
 

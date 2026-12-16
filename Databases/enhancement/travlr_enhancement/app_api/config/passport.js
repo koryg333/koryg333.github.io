@@ -28,7 +28,7 @@ passport.use(
           });
         }
 
-        // Successful authentication 
+        // For successful authentication 
         return done(null, q);
       } catch (err) {
         return done(err);

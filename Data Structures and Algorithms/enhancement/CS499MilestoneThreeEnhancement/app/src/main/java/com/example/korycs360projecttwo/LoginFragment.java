@@ -36,7 +36,9 @@ public class LoginFragment extends Fragment {
         // Empty constructor
     }
 
-    // Called when the fragment is attached to its context
+    // Called when the fragment is attached to its context. Build the authentication 
+    // helper when the fragment receives valid context so it can use it to access
+    // encrypted preference storage.
     @Override
     public void onAttach(@NonNull Context context){
         super.onAttach(context);
@@ -56,10 +58,13 @@ public class LoginFragment extends Fragment {
         registerButton = view.findViewById(R.id.registerButton);
         instructions = view.findViewById(R.id.instructions);
 
-        // Reset the UI elements to their default login state
+        // Reset the UI elements to their default login state. Start
+	// in login mode when this screen is created so registration
+	// controls are only shown when user chooses to register
         LoginUI();
 
-        // Redirect to dashboard if already logged in
+        // Redirect to dashboard if already logged in. Restore the
+	// existing session instead of asking for credentials every time
         if (authManager.isLoggedIn()) {
             navigateToDashboard();
         }
@@ -81,6 +86,8 @@ public class LoginFragment extends Fragment {
         navController.navigate(R.id.dashboardFragment);
     }
 
+    // Switch the same screen into registration mode, avoiding
+    // a new seperate fragment that uses similar fields
     private void navigateToRegistration() {
         // Hide other buttons during registration process
         loginButton.setVisibility(View.GONE);
@@ -88,7 +95,8 @@ public class LoginFragment extends Fragment {
         instructions.setVisibility(View.VISIBLE);
         createAccountButton.setVisibility(View.GONE);
 
-        // Empty fields if text is left inside
+        // Empty fields if text is left inside. Clears prior input so
+	// credentials from unsuccesful login are not accidentally left in
         usernameField.setText("");
         passwordField.setText("");
     }
@@ -104,7 +112,9 @@ public class LoginFragment extends Fragment {
             return;
         }
 
-        // Check if username/password already exists in DB, otherwise create account
+        // Check if username/password already exists in DB, otherwise create account. Delegates
+	// checking for duplicate names, hashing, and secure storage to AuthManager so the
+	// fragment is solely responsible for the interface
         authManager.registerUser(inputUser, inputPassword);
     }
 
@@ -119,7 +129,9 @@ public class LoginFragment extends Fragment {
             return;
         }
 
-        // Log in user if details are correct
+        // Log in user if details are correct. Keep credential verification in
+	// AuthManager, the fragment only needs success/failure result to decide
+	// between navigation or feedback
         boolean successfulEntry = authManager.loginUser(inputUser, inputPassword);
 
         // Navigate to dashboard if successfully authenticated
