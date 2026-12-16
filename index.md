@@ -63,7 +63,7 @@ One of the most important things I learned was that transitioning an application
 * **Original Code:** [View Original Folder](https://github.com/koryg333/koryg333.github.io/tree/main/Data%20Structures%20and%20Algorithms/original/CS360ProjectTwo)
 * **Enhanced Code:** [View Enhancement Folder](https://github.com/koryg333/koryg333.github.io/tree/main/Data%20Structures%20and%20Algorithms/enhancement/CS499MilestoneThreeEnhancement)
 
-![Project Screenshot](assets/images/cs360.png)
+<img src="assets/images/cs360.png" alt="CS 360 Project Screenshot" width="500">
 
 ### Enhancement Narrative
 The artifact I chose was Project One from CS360: Mobile Architecture and Programming. It was an Android Event Tracker application developed using Java and Android Studio. The application was designed to allow users to create accounts, sign in, and manage their scheduled events through a dashboard. It allows them to create, edit, view, and remove the events that users need to keep track of. It uses Android Fragments for navigating through the app, a Room database for persistent event storage, and a RecyclerView to display event records in an efficient manner. The original application also included authentication and a way for users to receive SMS reminders for upcoming events. It allowed me to learn and demonstrate knowledge that I learned while developing a mobile application, implementing database integration, and managing data.
